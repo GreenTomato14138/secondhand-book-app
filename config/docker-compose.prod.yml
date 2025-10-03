@@ -1,0 +1,94 @@
+version: '3.8'
+
+# 定义网络（所有服务在同一网络内通信）
+networks:
+  app-network:
+    driver: bridge
+
+# 定义数据卷（持久化存储MongoDB数据）
+volumes:
+  mongodb-data:
+  nginx-conf:
+  frontend-dist:
+
+services:
+  # MongoDB数据库服务（生产环境配置）
+  mongodb:
+    image: mongo:5.0  # 使用稳定版本
+    container_name: secondhand-book-db
+    restart: always  # 自动重启
+    networks:
+      - app-network
+    volumes:
+      - mongodb-data:/data/db  # 数据持久化
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USERNAME}  # 从环境变量获取用户名
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}  # 从环境变量获取密码
+    ports:
+      - "27017:27017"  # 仅在需要外部访问时开放，生产环境建议关闭
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh mongodb:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Flask后端API服务
+  backend:
+    build:
+      context: ../  # 项目根目录
+      dockerfile: ./src/backend/Dockerfile.prod  # 生产环境Dockerfile
+    container_name: secondhand-book-api
+    restart: always
+    networks:
+      - app-network
+    depends_on:
+      mongodb:
+        condition: service_healthy  # 等待数据库健康后启动
+    environment:
+      - FLASK_ENV=production  # 生产环境标识
+      - HOST=0.0.0.0
+      - PORT=5000
+      - MONGO_URI_PROD=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/secondhand_book_prod?authSource=admin
+      - JWT_SECRET_PROD=${JWT_SECRET}  # 生产环境JWT密钥（从环境变量获取）
+    expose:
+      - 5000  # 仅在内部网络暴露端口
+    healthcheck:
+      test: curl -f http://localhost:5000/ || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Vue前端服务（通过Nginx部署静态文件）
+  frontend:
+    build:
+      context: ../src/frontend  # 前端目录
+      dockerfile: Dockerfile.prod  # 前端生产环境Dockerfile
+    container_name: secondhand-book-frontend-build
+    volumes:
+      - frontend-dist:/app/dist  # 将构建产物挂载到数据卷
+    networks:
+      - app-network
+    command: sh -c "npm run build"  # 仅执行构建，完成后退出
+
+  # Nginx服务（反向代理+静态资源服务器）
+  nginx:
+    image: nginx:alpine
+    container_name: secondhand-book-nginx
+    restart: always
+    networks:
+      - app-network
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      - "80:80"    # HTTP端口
+      - "443:443"  # HTTPS端口（生产环境建议配置SSL）
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d  # Nginx配置文件
+      - ./nginx/ssl:/etc/nginx/ssl        # SSL证书（生产环境需要）
+      - frontend-dist:/usr/share/nginx/html  # 前端静态文件
+    healthcheck:
+      test: curl -f http://localhost/ || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 3

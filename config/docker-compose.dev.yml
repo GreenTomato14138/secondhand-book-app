@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Frontend Service (Vue3 + Vite) - Development Mode
+  frontend-dev:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile.dev  # Development-specific Dockerfile (hot-reload enabled)
+    ports:
+      - "3000:3000"  # Map local port 3000 to container port 3000
+    volumes:
+      - ./src/frontend:/app  # Mount local code to container (real-time sync)
+      - /app/node_modules  # Avoid overwriting container dependencies with local files
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5000/api  # Point to local backend
+    networks:
+      - book-app-network
+    depends_on:
+      - backend-dev  # Start frontend only after backend is ready
+
+  # Backend Service (Flask) - Development Mode
+  backend-dev:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile.dev  # Development-specific Dockerfile (debug mode enabled)
+    ports:
+      - "5000:5000"  # Map local port 5000 to container port 5000
+    volumes:
+      - ./src/backend:/app  # Mount local code to container
+      - /app/venv  # Preserve container virtual environment
+    environment:
+      - NODE_ENV=development  # Set environment to development
+      - PORT=5000
+      - MONGO_URI=${MONGO_URI_DEV}  # Load MongoDB URI from .env file
+      - JWT_SECRET_KEY=${JWT_SECRET_DEV}  # Load JWT secret from .env file
+    networks:
+      - book-app-network
+
+# Custom network to isolate app services
+networks:
+  book-app-network:
+    driver: bridge

@@ -1,0 +1,77 @@
+repos:
+  - repo: https://github.com/PyCQA/flake8
+    rev: 6.0.0
+    hooks:
+      - id: flake8
+        name: Flake8 (Python code style check)
+        files: ^src/backend/
+        args: [--max-line-length=120]
+        description: "Check Python code for style issues and errors"
+
+  - repo: https://github.com/psf/black
+    rev: 23.12.1
+    hooks:
+      - id: black
+        name: Black (Python code formatter)
+        files: ^src/backend/
+        args: [--line-length=120]
+        description: "Automatically format Python code to PEP 8 standards"
+
+  - repo: https://github.com/PyCQA/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        name: isort (Python import sorter)
+        files: ^src/backend/
+        args: [--profile=black, --line-length=120]
+        description: "Sort Python imports alphabetically and by type"
+
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v0.0.2
+    hooks:
+      - id: eslint
+        name: ESLint (JavaScript/Vue code check)
+        files: ^src/frontend/
+        types: [file]
+        types_or: [javascript, vue]
+        args: [--fix]
+        additional_dependencies:
+          - eslint@8.56.0
+          - eslint-plugin-vue@9.23.0
+        description: "Check and fix JavaScript/Vue code style issues"
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.2.5
+    hooks:
+      - id: prettier
+        name: Prettier (code formatter)
+        files: ^src/frontend/
+        types: [file]
+        types_or: [javascript, vue, json, css, md]
+        description: "Format code across multiple languages (JS, Vue, JSON, etc.)"
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        name: Remove trailing whitespace
+        description: "Trim trailing whitespace from files"
+      
+      - id: end-of-file-fixer
+        name: Ensure files end with a newline
+        description: "Add a newline to end of files if missing"
+      
+      - id: check-yaml
+        name: Validate YAML files
+        files: \.(yaml|yml)$
+        description: "Check YAML files for syntax errors"
+      
+      - id: check-json
+        name: Validate JSON files
+        files: \.json$
+        description: "Check JSON files for syntax errors"
+      
+      - id: no-commit-to-branch
+        name: Prevent commits to main branch
+        args: [--branch, main]
+        description: "Block direct commits to the main branch"

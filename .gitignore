@@ -1,0 +1,67 @@
+# Python/后端相关忽略
+# 虚拟环境
+venv/
+env/
+.env/
+# 编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+# 环境变量
+.env
+.env.local
+.env.*.local
+# 日志
+*.log
+# 安装包相关
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+# 数据库文件（如果使用本地数据库）
+*.db
+*.sqlite3
+
+# Vue/前端相关忽略
+# 依赖包
+src/frontend/node_modules/
+# 构建产物
+src/frontend/dist/
+# 环境变量
+src/frontend/.env
+src/frontend/.env.local
+src/frontend/.env.*.local
+# 日志
+src/frontend/npm-debug.log*
+src/frontend/yarn-debug.log*
+src/frontend/yarn-error.log*
+# 编辑器缓存
+src/frontend/.pnpm-debug.log*
+src/frontend/coverage/
+src/frontend/.eslintcache
+# 临时文件
+src/frontend/*.local
+
+# 通用忽略
+# 编辑器配置
+.idea/
+.vscode/
+*.swp
+*.swo
+# 操作系统文件
+Thumbs.db
+.DS_Store
+# 其他临时文件
+tmp/
+temp/
